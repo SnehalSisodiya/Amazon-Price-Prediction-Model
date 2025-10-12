@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Product Details - Smart Product Pricing</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.1.3/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+        <div class="container">
+            <a class="navbar-brand" href="/">
+                <i class="fas fa-tag"></i> Smart Product Pricing
+            </a>
+            <div class="collapse navbar-collapse">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="/">Home</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/products">Browse Products</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container mt-5">
+        <div class="row">
+            <div class="col-lg-8 mx-auto">
+                <nav aria-label="breadcrumb">
+                    <ol class="breadcrumb">
+                        <li class="breadcrumb-item"><a href="/">Home</a></li>
+                        <li class="breadcrumb-item"><a href="/products">Products</a></li>
+                        <li class="breadcrumb-item active">Product {{ product.sample_id }}</li>
+                    </ol>
+                </nav>
+
+                <div class="card shadow-lg">
+                    <div class="row g-0">
+                        <div class="col-md-4">
+                            {% if product.image_link %}
+                            <img src="{{ product.image_link }}" 
+                                 class="img-fluid rounded-start h-100" 
+                                 alt="Product Image"
+                                 style="object-fit: cover; min-height: 300px;"
+                                 onerror="this.src='data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'300\' height=\'300\' viewBox=\'0 0 300 300\'%3E%3Crect width=\'300\' height=\'300\' fill=\'%23e9ecef\'/%3E%3Ctext x=\'50%25\' y=\'50%25\' dominant-baseline=\'middle\' text-anchor=\'middle\' fill=\'%236c757d\' font-family=\'Arial, sans-serif\' font-size=\'16\'%3ENo Image Available%3C/text%3E%3C/svg%3E';">
+                            {% else %}
+                            <div class="d-flex align-items-center justify-content-center bg-light rounded-start" style="height: 300px;">
+                                <i class="fas fa-image text-muted" style="font-size: 4rem;"></i>
+                            </div>
+                            {% endif %}
+                        </div>
+                        <div class="col-md-8">
+                            <div class="card-body">
+                                <h4 class="card-title text-primary">
+                                    {% set lines = product.catalog_content.split('\n') %}
+                                    {{ lines[0].replace('Item Name: ', '') }}
+                                </h4>
+                                
+                                <div class="mb-3">
+                                    <span class="badge bg-secondary">ID: {{ product.sample_id }}</span>
+                                    {% if product.price %}
+                                    <span class="badge bg-success ms-2">Actual: ${{ "%.2f"|format(product.price) }}</span>
+                                    {% endif %}
+                                    {% if product.predicted_price %}
+                                    <span class="badge bg-primary ms-2">Predicted: ${{ "%.2f"|format(product.predicted_price) }}</span>
+                                    {% endif %}
+                                </div>
+
+                                <div class="mb-4">
+                                    <h6><i class="fas fa-info-circle"></i> Product Information:</h6>
+                                    <div class="product-details">
+                                        {% for line in product.catalog_content.split('\n') %}
+                                        {% if line.strip() %}
+                                        <p class="mb-1 text-muted">{{ line.strip() }}</p>
+                                        {% endif %}
+                                        {% endfor %}
+                                    </div>
+                                </div>
+
+                                {% if features %}
+                                <div class="mb-4">
+                                    <h6><i class="fas fa-cogs"></i> Extracted Features:</h6>
+                                    <div class="row">
+                                        <div class="col-6">
+                                            <small class="text-muted">Text Length: {{ features.text_length }}</small><br>
+                                            <small class="text-muted">Word Count: {{ features.word_count }}</small>
+                                        </div>
+                                        <div class="col-6">
+                                            <small class="text-muted">Premium Keywords: {{ 'Yes' if features.has_price_keywords else 'No' }}</small><br>
+                                            <small class="text-muted">Brand Keywords: {{ 'Yes' if features.has_brand_keywords else 'No' }}</small>
+                                        </div>
+                                    </div>
+                                </div>
+                                {% endif %}
+
+                                <div class="d-grid gap-2">
+                                    <button class="btn btn-primary" 
+                                            data-catalog-content="{{ product.catalog_content|e }}"
+                                            data-image-link="{{ product.image_link|e }}"
+                                            data-product-id="{{ product.sample_id }}"
+                                            onclick="predictThisProductFromDetailPage(this)">
+                                        <i class="fas fa-calculator"></i> Get Price Prediction
+                                    </button>
+                                    <a href="/products" class="btn btn-outline-secondary">
+                                        <i class="fas fa-arrow-left"></i> Back to Products
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer class="bg-dark text-light py-4 mt-5">
+        <div class="container text-center">
+            <p>&copy; 2025 Smart Product Pricing Challenge. Amazon Dataset Integration.</p>
+        </div>
+    </footer>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.1.3/js/bootstrap.bundle.min.js"></script>
+    
+    <script>
+        function predictThisProductFromDetailPage(button) {
+            // Get data from button attributes
+            const catalogContent = button.getAttribute('data-catalog-content');
+            const imageLink = button.getAttribute('data-image-link');
+            const productId = button.getAttribute('data-product-id');
+            
+            // Store product data and redirect to home page
+            sessionStorage.setItem('productData', JSON.stringify({
+                catalog_content: catalogContent || '',
+                image_link: imageLink || ''
+            }));
+            
+            window.location.href = '/?predict=' + (productId || 'unknown');
+        }
+    </script>
+</body>
+</html>

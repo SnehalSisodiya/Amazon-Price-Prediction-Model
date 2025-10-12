@@ -1,0 +1,45 @@
+# 🎯 Smart Product Pricing Assistant Settings
+# Feel free to customize these settings to match your needs!
+
+# 📝 Basic Information
+project_name: "Smart Product Pricing Assistant"
+version: "1.0.0"  # We'll notify you when updates are available!
+
+# 📂 Where We Store Your Data
+data:
+  raw_data_path: "data/raw/"        # Where your original files go
+  temp_path: "src/web_app/uploads/"  # Temporary file uploads
+
+# 🤖 Our Smart Pricing Models
+model:
+  model_save_path: "models/saved_models/"  # Your trained models are saved here
+  regression_models:  # Models that help predict prices
+    - "Linear Regression"  # Good for simple price relationships
+    - "Random Forest"      # Great for complex product features
+  ensemble_models:     # Combined models for better accuracy
+    - "Bagging"       # Reduces prediction errors
+    - "Boosting"      # Improves accuracy step by step
+
+features:
+  feature_engineering_methods:
+    - "Text Features"
+    - "Image Features"
+  feature_selection_methods:
+    - "Recursive Feature Elimination"
+    - "Feature Importance"
+
+evaluation:
+  metrics:
+    - "SMAPE"
+    - "MSE"
+  validation:
+    - "K-Fold Cross Validation"
+
+web_app:
+  host: "0.0.0.0"
+  port: 5000
+  debug: true
+
+logging:
+  level: "INFO"
+  log_file: "logs/app.log"

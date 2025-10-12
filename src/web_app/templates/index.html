@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Product Pricing Challenge 2025</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.1.3/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+        <div class="container">
+            <a class="navbar-brand" href="/">
+                <i class="fas fa-tag"></i> Smart Product Pricing
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link active" href="/">Home</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/products">Browse Products</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#about">About</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container mt-5">
+        <div class="row">
+            <div class="col-lg-8 mx-auto">
+                <div class="text-center mb-5">
+                    <h1 class="display-4 text-primary">
+                        <i class="fas fa-chart-line"></i> Smart Product Pricing Challenge
+                    </h1>
+                    <p class="lead">Predict optimal product prices using advanced machine learning</p>
+                </div>
+
+                <!-- Flash Messages -->
+                {% with messages = get_flashed_messages(with_categories=true) %}
+                    {% if messages %}
+                        {% for category, message in messages %}
+                            <div class="alert alert-{{ 'danger' if category == 'error' else 'success' }} alert-dismissible fade show" role="alert">
+                                {{ message }}
+                                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                            </div>
+                        {% endfor %}
+                    {% endif %}
+                {% endwith %}
+
+                <!-- Featured Product -->
+                <div class="card shadow-lg mb-4">
+                    <div class="card-header bg-success text-white">
+                        <h4 class="mb-0"><i class="fas fa-star"></i> Featured Product</h4>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-4">
+                                <img src="{{ featured_product.image_link }}" 
+                                     class="img-fluid rounded" 
+                                     alt="Featured Product"
+                                     style="max-height: 200px; width: auto;">
+                            </div>
+                            <div class="col-md-8">
+                                <h5>{{ featured_product.catalog_content.split('|')[0] }}</h5>
+                                <p class="text-muted">{{ featured_product.catalog_content }}</p>
+                                <div class="d-flex align-items-center mb-3">
+                                    <span class="badge bg-success fs-6 me-3">
+                                        Estimated: ${{ "%.2f"|format(featured_product.estimated_price) }}
+                                    </span>
+                                </div>
+                                <button class="btn btn-primary" onclick="fillFeaturedProduct()">
+                                    <i class="fas fa-calculator"></i> Predict This Product
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Prediction Form -->
+                <div class="card shadow-lg">
+                    <div class="card-header bg-primary text-white">
+                        <h4 class="mb-0"><i class="fas fa-magic"></i> Product Price Prediction</h4>
+                    </div>
+                    <div class="card-body">
+                        <form method="POST" action="/predict" id="predictionForm">
+                            <div class="mb-4">
+                                <label for="catalog_content" class="form-label">
+                                    <i class="fas fa-edit"></i> Product Catalog Content *
+                                </label>
+                                <textarea 
+                                    class="form-control" 
+                                    id="catalog_content" 
+                                    name="catalog_content" 
+                                    rows="4" 
+                                    required
+                                    placeholder="Enter product title, description, and specifications. Example: Apple iPhone 14 Pro 256GB - Deep Purple | Premium smartphone with advanced camera system | IPQ: 1"
+                                ></textarea>
+                                <div class="form-text">
+                                    Include product title, description, specifications, brand, and quantity (IPQ)
+                                </div>
+                            </div>
+
+                            <div class="mb-4">
+                                <label for="image_link" class="form-label">
+                                    <i class="fas fa-image"></i> Product Image URL (Optional)
+                                </label>
+                                <input 
+                                    type="url" 
+                                    class="form-control" 
+                                    id="image_link" 
+                                    name="image_link"
+                                    placeholder="https://example.com/product-image.jpg"
+                                >
+                                <div class="form-text">
+                                    Provide a public URL to the product image for enhanced prediction accuracy
+                                </div>
+                            </div>
+
+                            <div class="mb-4">
+                                <label for="model_selection" class="form-label">
+                                    <i class="fas fa-cogs"></i> Model Selection
+                                </label>
+                                <select class="form-select" id="model_selection" name="model_selection">
+                                    <option value="ensemble">Ensemble (Recommended)</option>
+                                    <option value="heuristic">Heuristic Model</option>
+                                    {% for model in models %}
+                                        <option value="{{ model }}">{{ model|title }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+
+                            <div class="d-grid gap-2">
+                                <button type="submit" class="btn btn-primary btn-lg" id="predictBtn">
+                                    <i class="fas fa-calculator"></i> Predict Price
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Sample Products from Amazon Database -->
+                {% if sample_products %}
+                <div class="card mt-5">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0"><i class="fas fa-shopping-bag"></i> Amazon Product Samples</h5>
+                        <a href="/products" class="btn btn-outline-primary btn-sm">
+                            <i class="fas fa-eye"></i> View All Products
+                        </a>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            {% for product in sample_products[:6] %}
+                            <div class="col-lg-4 col-md-6 mb-3">
+                                <div class="card h-100 border-secondary">
+                                    {% if product.image_link %}
+                                    <img src="{{ product.image_link }}" 
+                                         class="card-img-top" 
+                                         alt="Product Image"
+                                         style="height: 120px; object-fit: cover;"
+                                         onerror="this.style.display='none';">
+                                    {% endif %}
+                                    <div class="card-body">
+                                        <h6 class="card-title">
+                                            {% set item_name = product.catalog_content.split('\n')[0].replace('Item Name: ', '') %}
+                                            {{ item_name[:40] }}{% if item_name|length > 40 %}...{% endif %}
+                                        </h6>
+                                        <p class="card-text small text-muted">
+                                            ID: {{ product.sample_id }}
+                                            {% if product.price %}
+                                            <br><strong class="text-success">${{ "%.2f"|format(product.price) }}</strong>
+                                            {% endif %}
+                                        </p>
+                                        <button class="btn btn-outline-primary btn-sm w-100" 
+                                                data-catalog-content="{{ product.catalog_content|e }}" 
+                                                data-image-link="{{ product.image_link|e }}"
+                                                onclick="fillAmazonProductFromData(this)">
+                                            <i class="fas fa-calculator"></i> Try This Product
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Original Sample Products -->
+                <div class="card mt-4">
+                    <div class="card-header">
+                        <h5 class="mb-0"><i class="fas fa-lightbulb"></i> Quick Examples</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-4 mb-3">
+                                <div class="card h-100 border-secondary">
+                                    <div class="card-body">
+                                        <h6 class="card-title">iPhone Example</h6>
+                                        <p class="card-text small">Apple iPhone 14 Pro 256GB - Deep Purple | Premium smartphone with advanced camera system | IPQ: 1</p>
+                                        <button class="btn btn-outline-primary btn-sm" onclick="fillSample(0)">Try This</button>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <div class="card h-100 border-secondary">
+                                    <div class="card-body">
+                                        <h6 class="card-title">Laptop Example</h6>
+                                        <p class="card-text small">Dell XPS 13 Laptop - Intel Core i7, 16GB RAM, 512GB SSD | Ultra-portable laptop | IPQ: 1</p>
+                                        <button class="btn btn-outline-primary btn-sm" onclick="fillSample(1)">Try This</button>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <div class="card h-100 border-secondary">
+                                    <div class="card-body">
+                                        <h6 class="card-title">Headphones Example</h6>
+                                        <p class="card-text small">Sony WH-1000XM5 Wireless Noise Canceling Headphones - Black | Premium audio experience | IPQ: 1</p>
+                                        <button class="btn btn-outline-primary btn-sm" onclick="fillSample(2)">Try This</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% else %}
+                <!-- Original Sample Products (fallback) -->
+                <div class="card mt-5">
+                    <div class="card-header">
+                        <h5 class="mb-0"><i class="fas fa-lightbulb"></i> Try These Sample Products</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-4 mb-3">
+                                <div class="card h-100 border-secondary">
+                                    <div class="card-body">
+                                        <h6 class="card-title">iPhone Example</h6>
+                                        <p class="card-text small">Apple iPhone 14 Pro 256GB - Deep Purple | Premium smartphone with advanced camera system | IPQ: 1</p>
+                                        <button class="btn btn-outline-primary btn-sm" onclick="fillSample(0)">Try This</button>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <div class="card h-100 border-secondary">
+                                    <div class="card-body">
+                                        <h6 class="card-title">Laptop Example</h6>
+                                        <p class="card-text small">Dell XPS 13 Laptop - Intel Core i7, 16GB RAM, 512GB SSD | Ultra-portable laptop | IPQ: 1</p>
+                                        <button class="btn btn-outline-primary btn-sm" onclick="fillSample(1)">Try This</button>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <div class="card h-100 border-secondary">
+                                    <div class="card-body">
+                                        <h6 class="card-title">Headphones Example</h6>
+                                        <p class="card-text small">Sony WH-1000XM5 Wireless Noise Canceling Headphones - Black | Premium audio experience | IPQ: 1</p>
+                                        <button class="btn btn-outline-primary btn-sm" onclick="fillSample(2)">Try This</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% endif %}
+
+                <!-- About Section -->
+                <div class="card mt-5" id="about">
+                    <div class="card-header">
+                        <h5 class="mb-0"><i class="fas fa-info-circle"></i> About This Challenge</h5>
+                    </div>
+                    <div class="card-body">
+                        <p>
+                            The Smart Product Pricing Challenge uses advanced machine learning techniques to predict optimal product prices based on:
+                        </p>
+                        <ul>
+                            <li><strong>Text Analysis:</strong> Product titles, descriptions, and specifications</li>
+                            <li><strong>Brand Recognition:</strong> Automatic detection of premium brands</li>
+                            <li><strong>Feature Extraction:</strong> Technology keywords, capacity, and specifications</li>
+                            <li><strong>Ensemble Methods:</strong> Combination of multiple ML models for better accuracy</li>
+                        </ul>
+                        <p>
+                            <strong>Evaluation Metric:</strong> Symmetric Mean Absolute Percentage Error (SMAPE)
+                        </p>
+                        <div class="alert alert-info">
+                            <i class="fas fa-exclamation-triangle"></i>
+                            <strong>Academic Integrity:</strong> This model uses only the provided training data and does not perform external price lookups.
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer class="bg-dark text-light py-4 mt-5">
+        <div class="container text-center">
+            <p>&copy; 2025 Smart Product Pricing Challenge. Built for ML Challenge 2025.</p>
+        </div>
+    </footer>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.1.3/js/bootstrap.bundle.min.js"></script>
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+    
+    <!-- Amazon Products Data for JavaScript (if needed) -->
+    {% if sample_products %}
+    <script type="application/json" id="amazon-products-data">{{ sample_products|tojson }}</script>
+    {% endif %}
+    
+    <script>
+        // Sample data
+        const samples = [
+            {
+                content: "Apple iPhone 14 Pro 256GB - Deep Purple | Premium smartphone with advanced camera system and ProRAW photography | IPQ: 1",
+                image: "https://m.media-amazon.com/images/I/71XfHPR36-L.jpg"
+            },
+            {
+                content: "Dell XPS 13 Laptop - Intel Core i7-1260P, 16GB LPDDR5 RAM, 512GB SSD | Ultra-portable premium laptop with InfinityEdge display | IPQ: 1",
+                image: "https://m.media-amazon.com/images/I/71abc123def.jpg"
+            },
+            {
+                content: "Sony WH-1000XM5 Wireless Noise Canceling Headphones - Black | Premium audio experience with 30-hour battery life | IPQ: 1",
+                image: "https://m.media-amazon.com/images/I/71o8Q5XJS5L.jpg"
+            }
+        ];
+
+        function fillSample(index) {
+            document.getElementById('catalog_content').value = samples[index].content;
+            document.getElementById('image_link').value = samples[index].image;
+        }
+
+        function fillFeaturedProduct() {
+            document.getElementById('catalog_content').value = "{{ featured_product.catalog_content }}";
+            document.getElementById('image_link').value = "{{ featured_product.image_link }}";
+            document.getElementById('catalog_content').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // Function to fill Amazon product data from button attributes
+        function fillAmazonProductFromData(button) {
+            const catalogContent = button.getAttribute('data-catalog-content');
+            const imageLink = button.getAttribute('data-image-link');
+            
+            if (catalogContent) {
+                document.getElementById('catalog_content').value = catalogContent;
+                document.getElementById('image_link').value = imageLink || '';
+                document.getElementById('catalog_content').scrollIntoView({ behavior: 'smooth' });
+            }
+        }
+        
+        // Fallback function for any remaining index-based calls
+        function fillAmazonProduct(index) {
+            console.warn('Index-based product filling not available');
+        }
+
+        // Form loading state
+        document.getElementById('predictionForm').addEventListener('submit', function() {
+            const btn = document.getElementById('predictBtn');
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Predicting...';
+            btn.disabled = true;
+        });
+
+        // Check if we came from a product selection
+        window.addEventListener('load', function() {
+            const urlParams = new URLSearchParams(window.location.search);
+            const productId = urlParams.get('predict');
+            
+            if (productId && sessionStorage.getItem('productData')) {
+                const productData = JSON.parse(sessionStorage.getItem('productData'));
+                
+                document.getElementById('catalog_content').value = productData.catalog_content;
+                document.getElementById('image_link').value = productData.image_link;
+                
+                // Scroll to form
+                document.getElementById('catalog_content').scrollIntoView({ behavior: 'smooth' });
+                
+                // Clear stored data
+                sessionStorage.removeItem('productData');
+            }
+        });
+    </script>
+</body>
+</html>

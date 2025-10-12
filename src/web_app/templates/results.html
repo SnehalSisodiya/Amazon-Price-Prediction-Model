@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Prediction Results - Smart Product Pricing</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.1.3/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+        <div class="container">
+            <a class="navbar-brand" href="/">
+                <i class="fas fa-tag"></i> Smart Product Pricing
+            </a>
+        </div>
+    </nav>
+
+    <div class="container mt-5">
+        <div class="row">
+            <div class="col-lg-8 mx-auto">
+                <!-- Success Alert -->
+                <div class="alert alert-success d-flex align-items-center mb-4" role="alert">
+                    <i class="fas fa-check-circle me-2"></i>
+                    <div>
+                        <strong>Prediction Complete!</strong> Your product price has been successfully calculated.
+                    </div>
+                </div>
+
+                <!-- Main Results Card -->
+                <div class="card shadow-lg mb-4">
+                    <div class="card-header bg-success text-white">
+                        <h4 class="mb-0">
+                            <i class="fas fa-chart-line"></i> Price Prediction Results
+                        </h4>
+                    </div>
+                    <div class="card-body">
+                        <div class="row align-items-center">
+                            <div class="col-md-8">
+                                <h2 class="text-success mb-3">
+                                    <i class="fas fa-dollar-sign"></i> 
+                                    Predicted Price: <strong>${{ "%.2f"|format(prediction) }}</strong>
+                                </h2>
+                                <div class="product-info">
+                                    <h5 class="text-muted mb-3">Product Details:</h5>
+                                    <div class="bg-light p-3 rounded">
+                                        <p class="mb-0">{{ product_details.catalog_content }}</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-4 text-center">
+                                <div class="price-badge">
+                                    <div class="display-4 text-success">
+                                        <i class="fas fa-tag"></i>
+                                    </div>
+                                    <div class="mt-2">
+                                        <span class="badge bg-success fs-6">ML Predicted</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Feature Analysis -->
+                {% if features %}
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <h5 class="mb-0">
+                            <i class="fas fa-analytics"></i> Feature Analysis
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <ul class="list-group list-group-flush">
+                                    <li class="list-group-item d-flex justify-content-between">
+                                        <span>Text Length:</span>
+                                        <strong>{{ features.text_length }} characters</strong>
+                                    </li>
+                                    <li class="list-group-item d-flex justify-content-between">
+                                        <span>Word Count:</span>
+                                        <strong>{{ features.word_count }} words</strong>
+                                    </li>
+                                    <li class="list-group-item d-flex justify-content-between">
+                                        <span>Item Pack Quantity (IPQ):</span>
+                                        <strong>{{ features.ipq_value }}</strong>
+                                    </li>
+                                </ul>
+                            </div>
+                            <div class="col-md-6">
+                                <ul class="list-group list-group-flush">
+                                    <li class="list-group-item d-flex justify-content-between">
+                                        <span>Premium Keywords:</span>
+                                        {% if features.has_price_keywords %}
+                                            <span class="badge bg-success">Detected</span>
+                                        {% else %}
+                                            <span class="badge bg-secondary">Not Found</span>
+                                        {% endif %}
+                                    </li>
+                                    <li class="list-group-item d-flex justify-content-between">
+                                        <span>Brand Keywords:</span>
+                                        {% if features.has_brand_keywords %}
+                                            <span class="badge bg-success">Detected</span>
+                                        {% else %}
+                                            <span class="badge bg-secondary">Not Found</span>
+                                        {% endif %}
+                                    </li>
+                                    <li class="list-group-item d-flex justify-content-between">
+                                        <span>Confidence:</span>
+                                        <span class="badge bg-primary">High</span>
+                                    </li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% endif %}
+
+                <!-- Price Insights -->
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <h5 class="mb-0">
+                            <i class="fas fa-lightbulb"></i> Price Insights
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-4">
+                                <div class="text-center p-3 border rounded">
+                                    <div class="h4 text-info">
+                                        <i class="fas fa-arrow-down"></i>
+                                    </div>
+                                    <div class="small text-muted">Conservative</div>
+                                    <div class="fw-bold">${{ "%.2f"|format(prediction * 0.85) }}</div>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="text-center p-3 border rounded bg-light">
+                                    <div class="h4 text-success">
+                                        <i class="fas fa-bullseye"></i>
+                                    </div>
+                                    <div class="small text-muted">Predicted</div>
+                                    <div class="fw-bold">${{ "%.2f"|format(prediction) }}</div>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="text-center p-3 border rounded">
+                                    <div class="h4 text-warning">
+                                        <i class="fas fa-arrow-up"></i>
+                                    </div>
+                                    <div class="small text-muted">Optimistic</div>
+                                    <div class="fw-bold">${{ "%.2f"|format(prediction * 1.15) }}</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="mt-3">
+                            <small class="text-muted">
+                                <i class="fas fa-info-circle"></i>
+                                Price ranges are provided for reference. The predicted price is based on machine learning analysis of product features.
+                            </small>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Actions -->
+                <div class="card">
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-6 mb-2">
+                                <a href="/" class="btn btn-primary w-100">
+                                    <i class="fas fa-plus"></i> Predict Another Product
+                                </a>
+                            </div>
+                            <div class="col-md-6 mb-2">
+                                <button class="btn btn-outline-secondary w-100" onclick="sharePrediction()">
+                                    <i class="fas fa-share"></i> Share Results
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Methodology Note -->
+                <div class="alert alert-info mt-4">
+                    <h6><i class="fas fa-info-circle"></i> Methodology</h6>
+                    <p class="mb-0 small">
+                        This prediction was generated using advanced machine learning algorithms that analyze text features, 
+                        brand recognition, product specifications, and market patterns. The model was trained on 75,000 
+                        product samples and evaluated using SMAPE (Symmetric Mean Absolute Percentage Error).
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer class="bg-dark text-light py-4 mt-5">
+        <div class="container text-center">
+            <p>&copy; 2025 Smart Product Pricing Challenge. Built for ML Challenge 2025.</p>
+        </div>
+    </footer>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.1.3/js/bootstrap.bundle.min.js"></script>
+    
+    <script>
+        function sharePrediction() {
+            const text = 'Smart Product Pricing predicted: ${{ "%.2f"|format(prediction) }} for this product!';
+            if (navigator.share) {
+                navigator.share({
+                    title: 'Smart Product Pricing Results',
+                    text: text,
+                    url: window.location.href
+                });
+            } else {
+                // Fallback - copy to clipboard
+                navigator.clipboard.writeText(text).then(() => {
+                    alert('Results copied to clipboard!');
+                });
+            }
+        }
+
+        // Auto-scroll to results on page load
+        window.addEventListener('load', function() {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+    </script>
+
+    <style>
+        .price-badge {
+            background: linear-gradient(135deg, #28a745, #20c997);
+            color: white;
+            border-radius: 15px;
+            padding: 20px;
+        }
+        
+        .display-4 {
+            font-size: 3rem;
+        }
+        
+        .card {
+            border: none;
+            box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.075);
+        }
+        
+        .product-info {
+            background: #f8f9fa;
+            border-left: 4px solid #28a745;
+            padding-left: 1rem;
+        }
+    </style>
+</body>
+</html>
