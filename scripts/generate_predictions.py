@@ -10,7 +10,7 @@ from pathlib import Path
 import joblib
 
 # Add project root to path
-project_root = Path(__file__).parent
+project_root = Path(__file__).parent.parent
 sys.path.append(str(project_root))
 
 from src.data.data_loader import DataLoader

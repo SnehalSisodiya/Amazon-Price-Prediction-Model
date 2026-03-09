@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -8,6 +9,7 @@
     <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.1.3/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
 </head>
+
 <body>
     <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
         <div class="container">
@@ -36,48 +38,50 @@
     <div class="container mt-5">
         <div class="row">
             <div class="col-lg-8 mx-auto">
-                <div class="text-center mb-5">
-                    <h1 class="display-4 text-primary">
-                        <i class="fas fa-chart-line"></i> Smart Product Pricing Challenge
+                <div class="text-center mb-5 animate-fade-in-up">
+                    <h1 class="display-3 fw-bold text-gradient mb-3">
+                        <i class="fas fa-chart-line"></i> Smart Pricing
                     </h1>
-                    <p class="lead">Predict optimal product prices using advanced machine learning</p>
+                    <p class="lead text-dark opacity-75">Predict optimal product prices with AI</p>
                 </div>
 
                 <!-- Flash Messages -->
                 {% with messages = get_flashed_messages(with_categories=true) %}
-                    {% if messages %}
-                        {% for category, message in messages %}
-                            <div class="alert alert-{{ 'danger' if category == 'error' else 'success' }} alert-dismissible fade show" role="alert">
-                                {{ message }}
-                                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-                            </div>
-                        {% endfor %}
-                    {% endif %}
+                {% if messages %}
+                {% for category, message in messages %}
+                <div class="alert alert-{{ 'danger' if category == 'error' else 'success' }} alert-dismissible fade show shadow-sm border-0"
+                    role="alert">
+                    {{ message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+                {% endfor %}
+                {% endif %}
                 {% endwith %}
 
                 <!-- Featured Product -->
-                <div class="card shadow-lg mb-4">
-                    <div class="card-header bg-success text-white">
-                        <h4 class="mb-0"><i class="fas fa-star"></i> Featured Product</h4>
+                <div class="card shadow-lg mb-5 animate-fade-in-up" style="animation-delay: 0.1s;">
+                    <div class="card-header border-0 pb-0">
+                        <div class="badge bg-warning text-dark mb-2">Featured</div>
+                        <h4 class="mb-0 text-gradient">Latest Arrival</h4>
                     </div>
                     <div class="card-body">
-                        <div class="row">
-                            <div class="col-md-4">
-                                <img src="{{ featured_product.image_link }}" 
-                                     class="img-fluid rounded" 
-                                     alt="Featured Product"
-                                     style="max-height: 200px; width: auto;">
+                        <div class="row align-items-center">
+                            <div class="col-md-5">
+                                <img src="{{ featured_product.image_link }}"
+                                    class="img-fluid rounded-3 shadow-lg product-image" alt="Featured Product"
+                                    style="max-height: 250px; width: 100%; object-fit: cover;"
+                                    onerror="this.src='https://placehold.co/600x400?text=Featured'">
                             </div>
-                            <div class="col-md-8">
-                                <h5>{{ featured_product.catalog_content.split('|')[0] }}</h5>
-                                <p class="text-muted">{{ featured_product.catalog_content }}</p>
-                                <div class="d-flex align-items-center mb-3">
-                                    <span class="badge bg-success fs-6 me-3">
-                                        Estimated: ${{ "%.2f"|format(featured_product.estimated_price) }}
-                                    </span>
+                            <div class="col-md-7 mt-3 mt-md-0">
+                                <h5 class="fw-bold">{{ featured_product.catalog_content.split('|')[0] }}</h5>
+                                <p class="text-secondary small">{{ featured_product.catalog_content }}</p>
+                                <div class="d-flex align-items-center mb-4">
+                                    <h3 class="me-3 mb-0 text-success fw-bold">${{
+                                        "%.2f"|format(featured_product.estimated_price) }}</h3>
+                                    <span class="badge bg-light text-secondary border">AI Estimated</span>
                                 </div>
-                                <button class="btn btn-primary" onclick="fillFeaturedProduct()">
-                                    <i class="fas fa-calculator"></i> Predict This Product
+                                <button class="btn btn-primary w-100" onclick="fillFeaturedProduct()">
+                                    <i class="fas fa-magic me-2"></i> Analyze This Product
                                 </button>
                             </div>
                         </div>
@@ -85,9 +89,9 @@
                 </div>
 
                 <!-- Prediction Form -->
-                <div class="card shadow-lg">
-                    <div class="card-header bg-primary text-white">
-                        <h4 class="mb-0"><i class="fas fa-magic"></i> Product Price Prediction</h4>
+                <div class="card shadow-lg animate-fade-in-up" style="animation-delay: 0.2s;">
+                    <div class="card-header border-0 text-center pt-4">
+                        <h4 class="mb-0 text-gradient display-6">Price Prediction</h4>
                     </div>
                     <div class="card-body">
                         <form method="POST" action="/predict" id="predictionForm">
@@ -95,14 +99,9 @@
                                 <label for="catalog_content" class="form-label">
                                     <i class="fas fa-edit"></i> Product Catalog Content *
                                 </label>
-                                <textarea 
-                                    class="form-control" 
-                                    id="catalog_content" 
-                                    name="catalog_content" 
-                                    rows="4" 
+                                <textarea class="form-control" id="catalog_content" name="catalog_content" rows="4"
                                     required
-                                    placeholder="Enter product title, description, and specifications. Example: Apple iPhone 14 Pro 256GB - Deep Purple | Premium smartphone with advanced camera system | IPQ: 1"
-                                ></textarea>
+                                    placeholder="Enter product title, description, and specifications. Example: Apple iPhone 14 Pro 256GB - Deep Purple | Premium smartphone with advanced camera system | IPQ: 1"></textarea>
                                 <div class="form-text">
                                     Include product title, description, specifications, brand, and quantity (IPQ)
                                 </div>
@@ -112,13 +111,8 @@
                                 <label for="image_link" class="form-label">
                                     <i class="fas fa-image"></i> Product Image URL (Optional)
                                 </label>
-                                <input 
-                                    type="url" 
-                                    class="form-control" 
-                                    id="image_link" 
-                                    name="image_link"
-                                    placeholder="https://example.com/product-image.jpg"
-                                >
+                                <input type="url" class="form-control" id="image_link" name="image_link"
+                                    placeholder="https://example.com/product-image.jpg">
                                 <div class="form-text">
                                     Provide a public URL to the product image for enhanced prediction accuracy
                                 </div>
@@ -132,7 +126,7 @@
                                     <option value="ensemble">Ensemble (Recommended)</option>
                                     <option value="heuristic">Heuristic Model</option>
                                     {% for model in models %}
-                                        <option value="{{ model }}">{{ model|title }}</option>
+                                    <option value="{{ model }}">{{ model|title }}</option>
                                     {% endfor %}
                                 </select>
                             </div>
@@ -161,27 +155,26 @@
                             <div class="col-lg-4 col-md-6 mb-3">
                                 <div class="card h-100 border-secondary">
                                     {% if product.image_link %}
-                                    <img src="{{ product.image_link }}" 
-                                         class="card-img-top" 
-                                         alt="Product Image"
-                                         style="height: 120px; object-fit: cover;"
-                                         onerror="this.style.display='none';">
+                                    <img src="{{ product.image_link }}" class="card-img-top" alt="Product Image"
+                                        style="height: 120px; object-fit: cover;" onerror="this.style.display='none';">
                                     {% endif %}
                                     <div class="card-body">
                                         <h6 class="card-title">
-                                            {% set item_name = product.catalog_content.split('\n')[0].replace('Item Name: ', '') %}
+                                            {% set item_name = product.catalog_content.split('\n')[0].replace('Item
+                                            Name: ', '') %}
                                             {{ item_name[:40] }}{% if item_name|length > 40 %}...{% endif %}
                                         </h6>
                                         <p class="card-text small text-muted">
                                             ID: {{ product.sample_id }}
                                             {% if product.price %}
-                                            <br><strong class="text-success">${{ "%.2f"|format(product.price) }}</strong>
+                                            <br><strong class="text-success">${{ "%.2f"|format(product.price)
+                                                }}</strong>
                                             {% endif %}
                                         </p>
-                                        <button class="btn btn-outline-primary btn-sm w-100" 
-                                                data-catalog-content="{{ product.catalog_content|e }}" 
-                                                data-image-link="{{ product.image_link|e }}"
-                                                onclick="fillAmazonProductFromData(this)">
+                                        <button class="btn btn-outline-primary btn-sm w-100"
+                                            data-catalog-content="{{ product.catalog_content|e }}"
+                                            data-image-link="{{ product.image_link|e }}"
+                                            onclick="fillAmazonProductFromData(this)">
                                             <i class="fas fa-calculator"></i> Try This Product
                                         </button>
                                     </div>
@@ -203,8 +196,10 @@
                                 <div class="card h-100 border-secondary">
                                     <div class="card-body">
                                         <h6 class="card-title">iPhone Example</h6>
-                                        <p class="card-text small">Apple iPhone 14 Pro 256GB - Deep Purple | Premium smartphone with advanced camera system | IPQ: 1</p>
-                                        <button class="btn btn-outline-primary btn-sm" onclick="fillSample(0)">Try This</button>
+                                        <p class="card-text small">Apple iPhone 14 Pro 256GB - Deep Purple | Premium
+                                            smartphone with advanced camera system | IPQ: 1</p>
+                                        <button class="btn btn-outline-primary btn-sm" onclick="fillSample(0)">Try
+                                            This</button>
                                     </div>
                                 </div>
                             </div>
@@ -212,8 +207,10 @@
                                 <div class="card h-100 border-secondary">
                                     <div class="card-body">
                                         <h6 class="card-title">Laptop Example</h6>
-                                        <p class="card-text small">Dell XPS 13 Laptop - Intel Core i7, 16GB RAM, 512GB SSD | Ultra-portable laptop | IPQ: 1</p>
-                                        <button class="btn btn-outline-primary btn-sm" onclick="fillSample(1)">Try This</button>
+                                        <p class="card-text small">Dell XPS 13 Laptop - Intel Core i7, 16GB RAM, 512GB
+                                            SSD | Ultra-portable laptop | IPQ: 1</p>
+                                        <button class="btn btn-outline-primary btn-sm" onclick="fillSample(1)">Try
+                                            This</button>
                                     </div>
                                 </div>
                             </div>
@@ -221,8 +218,10 @@
                                 <div class="card h-100 border-secondary">
                                     <div class="card-body">
                                         <h6 class="card-title">Headphones Example</h6>
-                                        <p class="card-text small">Sony WH-1000XM5 Wireless Noise Canceling Headphones - Black | Premium audio experience | IPQ: 1</p>
-                                        <button class="btn btn-outline-primary btn-sm" onclick="fillSample(2)">Try This</button>
+                                        <p class="card-text small">Sony WH-1000XM5 Wireless Noise Canceling Headphones -
+                                            Black | Premium audio experience | IPQ: 1</p>
+                                        <button class="btn btn-outline-primary btn-sm" onclick="fillSample(2)">Try
+                                            This</button>
                                     </div>
                                 </div>
                             </div>
@@ -241,8 +240,10 @@
                                 <div class="card h-100 border-secondary">
                                     <div class="card-body">
                                         <h6 class="card-title">iPhone Example</h6>
-                                        <p class="card-text small">Apple iPhone 14 Pro 256GB - Deep Purple | Premium smartphone with advanced camera system | IPQ: 1</p>
-                                        <button class="btn btn-outline-primary btn-sm" onclick="fillSample(0)">Try This</button>
+                                        <p class="card-text small">Apple iPhone 14 Pro 256GB - Deep Purple | Premium
+                                            smartphone with advanced camera system | IPQ: 1</p>
+                                        <button class="btn btn-outline-primary btn-sm" onclick="fillSample(0)">Try
+                                            This</button>
                                     </div>
                                 </div>
                             </div>
@@ -250,8 +251,10 @@
                                 <div class="card h-100 border-secondary">
                                     <div class="card-body">
                                         <h6 class="card-title">Laptop Example</h6>
-                                        <p class="card-text small">Dell XPS 13 Laptop - Intel Core i7, 16GB RAM, 512GB SSD | Ultra-portable laptop | IPQ: 1</p>
-                                        <button class="btn btn-outline-primary btn-sm" onclick="fillSample(1)">Try This</button>
+                                        <p class="card-text small">Dell XPS 13 Laptop - Intel Core i7, 16GB RAM, 512GB
+                                            SSD | Ultra-portable laptop | IPQ: 1</p>
+                                        <button class="btn btn-outline-primary btn-sm" onclick="fillSample(1)">Try
+                                            This</button>
                                     </div>
                                 </div>
                             </div>
@@ -259,8 +262,10 @@
                                 <div class="card h-100 border-secondary">
                                     <div class="card-body">
                                         <h6 class="card-title">Headphones Example</h6>
-                                        <p class="card-text small">Sony WH-1000XM5 Wireless Noise Canceling Headphones - Black | Premium audio experience | IPQ: 1</p>
-                                        <button class="btn btn-outline-primary btn-sm" onclick="fillSample(2)">Try This</button>
+                                        <p class="card-text small">Sony WH-1000XM5 Wireless Noise Canceling Headphones -
+                                            Black | Premium audio experience | IPQ: 1</p>
+                                        <button class="btn btn-outline-primary btn-sm" onclick="fillSample(2)">Try
+                                            This</button>
                                     </div>
                                 </div>
                             </div>
@@ -276,20 +281,24 @@
                     </div>
                     <div class="card-body">
                         <p>
-                            The Smart Product Pricing Challenge uses advanced machine learning techniques to predict optimal product prices based on:
+                            The Smart Product Pricing Challenge uses advanced machine learning techniques to predict
+                            optimal product prices based on:
                         </p>
                         <ul>
                             <li><strong>Text Analysis:</strong> Product titles, descriptions, and specifications</li>
                             <li><strong>Brand Recognition:</strong> Automatic detection of premium brands</li>
-                            <li><strong>Feature Extraction:</strong> Technology keywords, capacity, and specifications</li>
-                            <li><strong>Ensemble Methods:</strong> Combination of multiple ML models for better accuracy</li>
+                            <li><strong>Feature Extraction:</strong> Technology keywords, capacity, and specifications
+                            </li>
+                            <li><strong>Ensemble Methods:</strong> Combination of multiple ML models for better accuracy
+                            </li>
                         </ul>
                         <p>
                             <strong>Evaluation Metric:</strong> Symmetric Mean Absolute Percentage Error (SMAPE)
                         </p>
                         <div class="alert alert-info">
                             <i class="fas fa-exclamation-triangle"></i>
-                            <strong>Academic Integrity:</strong> This model uses only the provided training data and does not perform external price lookups.
+                            <strong>Academic Integrity:</strong> This model uses only the provided training data and
+                            does not perform external price lookups.
                         </div>
                     </div>
                 </div>
@@ -305,12 +314,12 @@
 
     <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.1.3/js/bootstrap.bundle.min.js"></script>
     <script src="{{ url_for('static', filename='js/app.js') }}"></script>
-    
+
     <!-- Amazon Products Data for JavaScript (if needed) -->
     {% if sample_products %}
     <script type="application/json" id="amazon-products-data">{{ sample_products|tojson }}</script>
     {% endif %}
-    
+
     <script>
         // Sample data
         const samples = [
@@ -343,44 +352,45 @@
         function fillAmazonProductFromData(button) {
             const catalogContent = button.getAttribute('data-catalog-content');
             const imageLink = button.getAttribute('data-image-link');
-            
+
             if (catalogContent) {
                 document.getElementById('catalog_content').value = catalogContent;
                 document.getElementById('image_link').value = imageLink || '';
                 document.getElementById('catalog_content').scrollIntoView({ behavior: 'smooth' });
             }
         }
-        
+
         // Fallback function for any remaining index-based calls
         function fillAmazonProduct(index) {
             console.warn('Index-based product filling not available');
         }
 
         // Form loading state
-        document.getElementById('predictionForm').addEventListener('submit', function() {
+        document.getElementById('predictionForm').addEventListener('submit', function () {
             const btn = document.getElementById('predictBtn');
             btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Predicting...';
             btn.disabled = true;
         });
 
         // Check if we came from a product selection
-        window.addEventListener('load', function() {
+        window.addEventListener('load', function () {
             const urlParams = new URLSearchParams(window.location.search);
             const productId = urlParams.get('predict');
-            
+
             if (productId && sessionStorage.getItem('productData')) {
                 const productData = JSON.parse(sessionStorage.getItem('productData'));
-                
+
                 document.getElementById('catalog_content').value = productData.catalog_content;
                 document.getElementById('image_link').value = productData.image_link;
-                
+
                 // Scroll to form
                 document.getElementById('catalog_content').scrollIntoView({ behavior: 'smooth' });
-                
+
                 // Clear stored data
                 sessionStorage.removeItem('productData');
             }
         });
     </script>
 </body>
+
 </html>

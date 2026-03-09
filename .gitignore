@@ -40,6 +40,15 @@ models/saved_models/*
 src/web_app/uploads/*
 *.log
 
+# Generated documentation and reports
+COLLECTED_FILES_SUMMARY.md
+APP_STATUS_SUCCESS.md
+FILE_INDEX.md
+
+# Test outputs
+test_out.csv
+*_test_output.csv
+
 # OS
 .DS_Store
 Thumbs.db

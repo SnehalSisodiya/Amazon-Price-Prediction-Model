@@ -20,7 +20,7 @@ import joblib
 from pathlib import Path
 
 # Setting up our workspace
-project_root = Path(__file__).parent.parent.parent
+project_root = Path(__file__).parent.parent
 sys.path.append(str(project_root))
 
 # Import our friendly helpers
@@ -131,7 +131,7 @@ class PricingModelTrainer:
         
         if 'random_forest' in self.config['models_to_train']:
             self.models['random_forest'] = RandomForestModel(
-                n_estimators=100,
+                n_estimators=50,
                 max_depth=None,
                 min_samples_split=5,
                 min_samples_leaf=2
@@ -139,7 +139,7 @@ class PricingModelTrainer:
         
         if 'xgboost' in self.config['models_to_train']:
             self.models['xgboost'] = XGBoostModel(
-                n_estimators=100,
+                n_estimators=50,
                 max_depth=6,
                 learning_rate=0.1,
                 subsample=0.8
@@ -147,7 +147,7 @@ class PricingModelTrainer:
         
         if 'lightgbm' in self.config['models_to_train']:
             self.models['lightgbm'] = LightGBMModel(
-                n_estimators=100,
+                n_estimators=50,
                 max_depth=-1,
                 learning_rate=0.1,
                 num_leaves=31
@@ -422,7 +422,9 @@ def main():
         'random_state': 42,
         'models_to_train': ['random_forest', 'xgboost', 'lightgbm', 'linear_regression'],
         'save_models': True,
-        'create_submission': True
+        'create_submission': True,
+        'ensemble_weights': None,  # Auto-determine based on performance
+        'n_jobs': -1  # Use all cores
     }
     
     # Create trainer and run pipeline
